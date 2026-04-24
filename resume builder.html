@@ -1,0 +1,210 @@
+    <!DOCTYPE html>
+<html>
+<head>
+    <title>Ultimate Resume Builder</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background:#eaeef3;
+        }
+
+        .container {
+            width: 90%;
+            margin:auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+        }
+
+        input, textarea, select {
+            width:100%;
+            padding:8px;
+            margin:5px 0;
+        }
+
+        button {
+            background:#2f4b8f;
+            color:white;
+            border:none;
+            padding:10px;
+            margin:5px;
+        }
+
+        .dark {
+            background:#1e1e1e;
+            color:white;
+        }
+
+        #resumeOutput {
+            margin-top:20px;
+            padding:20px;
+            border:1px solid #000;
+        }
+
+        .modern { color:#1f3c88; }
+        .classic { color:black; }
+        .minimal { color:#444; }
+
+        img {
+            width:80px;
+            border-radius:50%;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container" id="main">
+
+    <h2>Ultimate Resume Builder</h2>
+
+    <!-- Controls -->
+    <select id="template">
+        <option value="modern">Modern</option>
+        <option value="classic">Classic</option>
+        <option value="minimal">Minimal</option>
+    </select>
+
+    <button onclick="toggleDark()">Toggle Dark Mode</button>
+
+    <!-- Photo -->
+    <input type="file" id="photo">
+
+    <!-- Basic -->
+    <input id="name" placeholder="Full Name">
+    <input id="email" placeholder="Email">
+    <input id="phone" placeholder="Phone">
+
+    <!-- Skills -->
+    <input id="skills" placeholder="Skills">
+
+    <!-- Education -->
+    <h3>Education</h3>
+    <div id="edu"></div>
+    <button onclick="addEdu()">Add Education</button>
+
+    <!-- Experience -->
+    <h3>Experience</h3>
+    <div id="exp"></div>
+    <button onclick="addExp()">Add Experience</button>
+
+    <!-- Projects -->
+    <h3>Projects</h3>
+    <div id="proj"></div>
+    <button onclick="addProj()">Add Project</button>
+
+    <br>
+    <button onclick="generateResume()">Generate Resume</button>
+    <button onclick="downloadPDF()">Download PDF</button>
+    <button onclick="saveData()">Save</button>
+    <button onclick="loadData()">Load</button>
+
+    <div id="resumeOutput"></div>
+</div>
+
+<script>
+let photoData = "";
+
+// Photo
+photo.onchange = e => {
+    let reader = new FileReader();
+    reader.onload = () => photoData = reader.result;
+    reader.readAsDataURL(e.target.files[0]);
+};
+
+// Add sections
+function addEdu(){
+    let d=document.createElement("div");
+    d.innerHTML=`<input placeholder="Degree"><input placeholder="College"><input placeholder="Year">`;
+    edu.appendChild(d);
+}
+
+function addExp(){
+    let d=document.createElement("div");
+    d.innerHTML=`<input placeholder="Company"><input placeholder="Role"><input placeholder="Duration">`;
+    exp.appendChild(d);
+}
+
+function addProj(){
+    let d=document.createElement("div");
+    d.innerHTML=`<input placeholder="Project"><textarea placeholder="Description"></textarea>`;
+    proj.appendChild(d);
+}
+
+// Generate
+function generateResume(){
+    let t=template.value;
+
+    let eduHTML="", expHTML="", projHTML="";
+
+    document.querySelectorAll("#edu div").forEach(e=>{
+        let i=e.querySelectorAll("input");
+        eduHTML+=`<p>${i[0].value} - ${i[1].value} (${i[2].value})</p>`;
+    });
+
+    document.querySelectorAll("#exp div").forEach(e=>{
+        let i=e.querySelectorAll("input");
+        expHTML+=`<p>${i[1].value} at ${i[0].value} (${i[2].value})</p>`;
+    });
+
+    document.querySelectorAll("#proj div").forEach(p=>{
+        let i=p.querySelectorAll("input,textarea");
+        projHTML+=`<p><b>${i[0].value}</b>: ${i[1].value}</p>`;
+    });
+
+    resumeOutput.innerHTML=`
+        <div class="${t}">
+            <h2>${name.value}</h2>
+            ${photoData ? `<img src="${photoData}">` : ""}
+            <p>${email.value} | ${phone.value}</p>
+
+            <h3>Skills</h3>
+            <p>${skills.value}</p>
+
+            <h3>Education</h3>${eduHTML}
+            <h3>Experience</h3>${expHTML}
+            <h3>Projects</h3>${projHTML}
+        </div>
+    `;
+}
+
+// PDF
+function downloadPDF(){
+    html2pdf().from(resumeOutput).save("Resume.pdf");
+}
+
+// Save
+function saveData(){
+    let data={
+        name:name.value,
+        email:email.value,
+        phone:phone.value,
+        skills:skills.value
+    };
+    localStorage.setItem("resume",JSON.stringify(data));
+    alert("Saved!");
+}
+
+// Load
+function loadData(){
+    let d=JSON.parse(localStorage.getItem("resume"));
+    if(d){
+        name.value=d.name;
+        email.value=d.email;
+        phone.value=d.phone;
+        skills.value=d.skills;
+        alert("Loaded!");
+    }
+}
+
+// Dark Mode
+function toggleDark(){
+    main.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html> 
